@@ -40,7 +40,7 @@ nav a:hover{text-decoration:underline}nav a:first-child{margin-right:auto}
 @media(max-width:640px){.hero .in{grid-template-columns:minmax(0,1fr)}.hero .in>div{padding-bottom:0}}
 </style>
 <canvas id="bg" aria-hidden="true" style="color:var(--ink);outline-color:var(--mark)"></canvas>
-<nav aria-label="Main"><a href="#top">Ankita Chakraborty</a><a href="#projects">Projects</a><a href="#moodmeter">Live demos</a><a href="#experience">Experience</a><a href="#skills">Skills</a><a href="#contact">Contact</a></nav>
+<nav aria-label="Main"><a href="#top">Ankita Chakraborty</a><a href="#projects">Projects</a><a href="#demos">Live demos</a><a href="#experience">Experience</a><a href="#skills">Skills</a><a href="#contact">Contact</a></nav>
 <header class="hero" id="top"><div class="in">
 <div>
 <h1>I build software that can see, read and explain data</h1>
@@ -68,7 +68,6 @@ nav a:hover{text-decoration:underline}nav a:first-child{margin-right:auto}
 .grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,300px),1fr));gap:36px 48px}
 .grid article{border-top:3px solid var(--ink);padding-top:18px}
 .grid p{margin:10px 0}.tech{font-weight:600;font-size:15px;color:var(--mark)}
-.apps{margin-top:72px}
 </style>
 <main>
 <section class="band proj" id="projects"><div class="in">
@@ -79,15 +78,44 @@ nav a:hover{text-decoration:underline}nav a:first-child{margin-right:auto}
 <article><h3>Mood Meter</h3><p>Recognises facial expressions from live video, processing it frame by frame and classifying each expression in real time.</p><p class="tech">Python, OpenCV</p><a href="#moodmeter">Try it live</a> &nbsp; <a href="https://github.com/ankiichakraborty-cyber/mood-meter">View code</a></article>
 <article><h3>PayFlow</h3><p>A payment data service with a SQL schema, REST API, automated tests and documentation.</p><p class="tech">TypeScript, Node.js, SQL Server</p><a href="https://github.com/ankiichakraborty-cyber/payflow">View code</a></article>
 </div>
-<h2 class="apps">More apps to try</h2>
-<div class="grid">
-<article><h3>ShoppyGlobe</h3><p>An online shop with search, product pages, a cart and checkout. The repository also has an Express and MongoDB API; this live version is the shop front.</p><p class="tech">React, Redux, React Router</p><a href="/apps/shoppyglobe/">Open the app</a> &nbsp; <a href="https://github.com/ankiichakraborty-cyber/ShoppyGlobe">View code</a></article>
-<article><h3>Online Library</h3><p>Browse books by category, read their details and add your own.</p><p class="tech">React, Redux, React Router</p><a href="/apps/library/">Open the app</a> &nbsp; <a href="https://github.com/ankiichakraborty-cyber/online-library">View code</a></article>
-<article><h3>Weather Dashboard</h3><p>Current weather and a short forecast for any city or your location.</p><p class="tech">JavaScript, OpenWeather API</p><a href="/apps/weather/">Open the app</a> &nbsp; <a href="https://github.com/ankiichakraborty-cyber/weather-app">View code</a></article>
-<article><h3>Student Registration</h3><p>Add, edit and delete student records, with checks on every field. Records stay in your browser.</p><p class="tech">JavaScript, HTML, CSS</p><a href="/apps/students/">Open the app</a> &nbsp; <a href="https://github.com/ankiichakraborty-cyber/student-registration-system">View code</a></article>
-<article><h3>To-Do List</h3><p>Add and finish tasks, with running totals.</p><p class="tech">React</p><a href="/apps/todo/">Open the app</a> &nbsp; <a href="https://github.com/ankiichakraborty-cyber/react-todo-app">View code</a></article>
-</div>
+<p style="margin-top:44px"><a class="btn main" href="#demos">Try my projects live</a></p>
 </div></section>
+
+<style>
+.demos h2{margin-bottom:12px}
+.pick{display:flex;flex-wrap:wrap;gap:10px;margin:24px 0 18px}
+.pick .btn{cursor:pointer;font:600 17px Figtree,sans-serif;background:var(--bg);color:inherit}
+.pick .btn[aria-pressed=true]{background:var(--ink);color:var(--bg)}
+.pick .btn:focus-visible{outline:3px solid var(--mark);outline-offset:3px}
+.demos .about{background:var(--bg);min-height:54px}
+.demos .about a{white-space:nowrap;margin-right:14px}
+.window{margin-top:16px;border:3px solid var(--ink);border-radius:12px;overflow:hidden;background:#fff}
+.window iframe{display:block;width:100%;height:600px;border:0}
+@media(max-width:640px){.demos .about{min-height:110px}}
+</style>
+<section class="band demos" id="demos"><div class="in">
+<h2>Live demos</h2>
+<p>These are my projects, running on this page. Choose one and use it.</p>
+<div class="pick" id="pick">
+<button class="btn" type="button" aria-pressed="true" data-app="shoppyglobe" data-repo="https://github.com/ankiichakraborty-cyber/ShoppyGlobe" data-about="An online shop with search, product pages, a cart and checkout. Built with React and Redux. The repository also has an Express and MongoDB API.">ShoppyGlobe</button>
+<button class="btn" type="button" aria-pressed="false" data-app="weather" data-repo="https://github.com/ankiichakraborty-cyber/weather-app" data-about="Current weather and a short forecast for any city, from the OpenWeather API. Built with JavaScript.">Weather</button>
+<button class="btn" type="button" aria-pressed="false" data-app="library" data-repo="https://github.com/ankiichakraborty-cyber/online-library" data-about="Browse books by category, read their details and add your own. Built with React, Redux and React Router.">Library</button>
+<button class="btn" type="button" aria-pressed="false" data-app="students" data-repo="https://github.com/ankiichakraborty-cyber/student-registration-system" data-about="Add, edit and delete student records, with checks on every field. Built with JavaScript. Records stay in your browser.">Students</button>
+<button class="btn" type="button" aria-pressed="false" data-app="todo" data-repo="https://github.com/ankiichakraborty-cyber/react-todo-app" data-about="Add and finish tasks, with running totals. Built with React.">To-do list</button>
+<a class="btn" href="#moodmeter">Mood Meter</a>
+<a class="btn" href="https://talentmatch-ai.tanmayboptmtips.chatgpt.site">Talent Match AI</a>
+</div>
+<p class="about"><span id="app-about">An online shop with search, product pages, a cart and checkout. Built with React and Redux. The repository also has an Express and MongoDB API.</span> <a id="app-open" href="/apps/shoppyglobe/">Open full page</a> <a id="app-code" href="https://github.com/ankiichakraborty-cyber/ShoppyGlobe">View code</a></p>
+<div class="window"><iframe id="app-frame" title="ShoppyGlobe" src="/apps/shoppyglobe/" loading="lazy"></iframe></div>
+</div></section>
+<script>
+document.querySelectorAll('#pick button').forEach(b => b.onclick = () => {
+  const $ = id => document.getElementById(id), d = b.dataset, url = '/apps/' + d.app + '/';
+  document.querySelectorAll('#pick button').forEach(x => x.setAttribute('aria-pressed', x === b));
+  $('app-about').textContent = d.about; $('app-open').href = url; $('app-code').href = d.repo;
+  $('app-frame').title = b.textContent; $('app-frame').contentWindow.location.replace(url);
+});
+</script>
 
 <style>
 .mood{background:var(--panel)}.mood h2{margin-bottom:12px}
