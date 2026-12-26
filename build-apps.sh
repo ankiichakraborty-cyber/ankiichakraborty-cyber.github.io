@@ -41,6 +41,11 @@ mkdir -p "$out/apps/skin"
 unzip -q -o skin-results.zip -d "$out/apps/skin"
 cp skin-demo.html "$out/apps/skin/index.html"
 cp skin-cards.html "$out/apps/skin/cards.html"
+cp skin-password.html "$out/apps/skin/password.html"
+if [ -f skin-lock.json ]; then cp skin-lock.json "$out/apps/skin/lock.json"; fi
+python3 -m venv "$work/py"
+"$work/py/bin/pip" install -q onnx
+"$work/py/bin/python" skin-features.py "$out/apps/skin/skin.onnx"
 
 # A way back to the portfolio on every app, hidden when the app is shown inside the portfolio.
 back='<a href="/#projects" style="position:fixed;left:12px;bottom:12px;z-index:9999;padding:10px 14px;border-radius:8px;background:#3a0a1e;color:#ffe3eb;font:600 15px system-ui,sans-serif;text-decoration:none">Back to portfolio</a><script>if(self!==top)document.currentScript.previousElementSibling.remove()</script><script data-goatcounter="https://ankitachakraborty.goatcounter.com/count" async src="https://gc.zgo.at/count.js"></script>'
