@@ -24,7 +24,10 @@ button:focus-visible{outline:3px solid #1b3df0;outline-offset:2px}
 .bar{display:grid;grid-template-columns:150px minmax(0,1fr) 50px;gap:10px;align-items:center;padding:4px 0}
 .bar em{height:15px;background:#3a0a1e1f;border-radius:8px;overflow:hidden}.bar i{display:block;height:100%;background:#1b3df0;border-radius:8px}
 .bar b{font-weight:400;text-align:right}.bar.right span{font-weight:600}
-#verdict{min-height:50px;font-weight:600}
+#stage{width:100%;background:#ffe3eb;border-radius:10px;display:block}
+.go{min-height:48px;padding:0 22px;border:0;border-radius:8px;background:#3a0a1e;color:#fff;font:600 17px Figtree,sans-serif;cursor:pointer}.go:disabled{opacity:.5}
+#cards{width:130px;margin:12px 0}#cards svg{display:block;width:100%;height:auto}
+#verdict,#live{min-height:50px;font-weight:600}
 .stats{display:flex;flex-wrap:wrap;gap:12px 40px;margin:0 0 18px}.stats strong{display:block;font:700 32px/1.1 "Familjen Grotesk",sans-serif}
 section{margin-top:40px}section img{width:100%;height:auto}
 .small{font-size:14px}a{color:inherit}
@@ -48,6 +51,21 @@ section{margin-top:40px}section img{width:100%;height:auto}
 <p id="verdict" role="status">Loading the model, about 5 MB the first time.</p>
 </div>
 </div>
+<section id="camera">
+<h2>Try it live with your camera</h2>
+<div class="two">
+<div><canvas id="stage" width="640" height="480" role="img" aria-label="Camera view with the test card outlined"></canvas></div>
+<div>
+<p><b>1.</b> Scan this code with your phone to open a test card.</p>
+<div id="cards"></div>
+<p><b>2.</b> Start the camera and hold the card up, with the picture and its code in view.</p>
+<p><button class="go" id="cam" type="button" disabled>Start camera</button></p>
+<div id="seen"></div>
+<p id="live" role="status"></p>
+<p class="small">The camera reads test cards only. It gives no result for skin, because the model is not good enough for that. The video never leaves your device. No phone to hand? <a href="cards.html" target="_blank">Open the cards here</a> and print one.</p>
+</div>
+</div>
+</section>
 <section>
 <h2>How good is it?</h2>
 <div class="stats" id="stats"></div>
@@ -64,6 +82,8 @@ section{margin-top:40px}section img{width:100%;height:auto}
 </section>
 </main>
 <script src="https://cdn.jsdelivr.net/npm/onnxruntime-web@1.20.1/dist/ort.wasm.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/jsqr@1.4.0/dist/jsQR.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/qrcode-generator@1.4.4/qrcode.js"></script>
 <script>
 (async () => {
   const $ = id => document.getElementById(id), pct = v => (v * 100).toFixed(1) + '%', cap = s => s[0].toUpperCase() + s.slice(1);
@@ -108,6 +128,75 @@ section{margin-top:40px}section img{width:100%;height:auto}
     ort.env.wasm.wasmPaths = 'https://cdn.jsdelivr.net/npm/onnxruntime-web@1.20.1/dist/'; ort.env.wasm.numThreads = 1;
     model = await ort.InferenceSession.create('skin.onnx');
     document.querySelector('#gallery [aria-pressed=true]').click();
+
+    // ---- Live camera, for test cards only ----
+    const link = qrcode(0, 'M'); link.addData(new URL('cards.html', location.href).href); link.make();
+    $('cards').innerHTML = link.createSvgTag({cellSize: 4, margin: 8, scalable: true});
+    const N = 64, stage = $('stage'), view = stage.getContext('2d', {willReadFrequently: true});
+    const small = document.createElement('canvas'); small.width = small.height = N;
+    const tiny = small.getContext('2d', {willReadFrequently: true}); let stream, run = 0;
+    // The same clean-up as preprocess.py: find thin dark strands, then fill them from their neighbours.
+    const removeHair = px => {
+      const grey = new Float32Array(N * N), at = (a, x, y) => a[Math.min(N - 1, Math.max(0, y)) * N + Math.min(N - 1, Math.max(0, x))];
+      for (let i = 0; i < N * N; i++) grey[i] = .299 * px[4 * i] + .587 * px[4 * i + 1] + .114 * px[4 * i + 2];
+      const filter = (a, f) => { const o = new Float32Array(N * N); for (let y = 0; y < N; y++) for (let x = 0; x < N; x++) { let v = at(a, x, y); for (let j = -2; j < 3; j++) for (let i = -2; i < 3; i++) v = f(v, at(a, x + i, y + j)); o[y * N + x] = v; } return o; };
+      const closed = filter(filter(grey, Math.max), Math.min), hair = closed.map((v, i) => v - grey[i] > 25 ? 1 : 0);
+      let left = hair.reduce((a, b) => a + b); if (!left || left / (N * N) > .15) return px;
+      const out = new Uint8ClampedArray(px);
+      while (left) {
+        const done = [];
+        for (let y = 0; y < N; y++) for (let x = 0; x < N; x++) {
+          if (!hair[y * N + x]) continue;
+          const sum = [0, 0, 0]; let w = 0;
+          for (let j = -3; j < 4; j++) for (let i = -3; i < 4; i++) { const X = x + i, Y = y + j, d = i * i + j * j; if (d > 9 || X < 0 || Y < 0 || X >= N || Y >= N || hair[Y * N + X]) continue; w += 1 / d; for (let k = 0; k < 3; k++) sum[k] += out[4 * (Y * N + X) + k] / d; }
+          if (w) done.push([y * N + x, sum.map(v => v / w)]);
+        }
+        done.forEach(([i, c]) => { for (let k = 0; k < 3; k++) out[4 * i + k] = c[k]; hair[i] = 0; }); left -= done.length;
+      }
+      return out;
+    };
+    const read = async px => {
+      const input = new Float32Array(3 * N * N); for (let p = 0; p < N * N; p++) for (let k = 0; k < 3; k++) input[k * N * N + p] = px[4 * p + k];
+      const out = await model.run({image: new ort.Tensor('float32', input, [1, 3, N, N])}); return [...out[model.outputNames[0]].data];
+    };
+    const stop = () => { run++; if (stream) stream.getTracks().forEach(t => t.stop()); stream = null; $('cam').textContent = 'Start camera'; };
+    const card = () => {
+      const w = stage.width, h = stage.height, found = jsQR(view.getImageData(0, 0, w, h).data, w, h, {inversionAttempts: 'dontInvert'});
+      const id = found && /^SKINTEST(\d\d)$/.exec(found.data), sample = id && data.samples[id[1] - 1];
+      if (!sample) return null;
+      // The picture sits above the code: 1/0.6 as wide, with a gap of 0.08 of its own width.
+      const {topLeftCorner: a, topRightCorner: b, bottomLeftCorner: c, bottomRightCorner: d} = found.location;
+      const u = [(b.x - a.x + d.x - c.x) / 2, (b.y - a.y + d.y - c.y) / 2], v = [(c.x - a.x + d.x - b.x) / 2, (c.y - a.y + d.y - b.y) / 2];
+      const m = [(a.x + b.x + c.x + d.x) / 4, (a.y + b.y + c.y + d.y) / 4], side = 1 / .6, top = -.5 - .08 * side - side;
+      const point = (x, y) => [m[0] + u[0] * x + v[0] * y, m[1] + u[1] * x + v[1] * y];
+      return {sample, side, u, v, o: point(-side / 2, top), box: [point(-side / 2, top), point(side / 2, top), point(side / 2, top + side), point(-side / 2, top + side)]};
+    };
+    const start = async () => {
+      if (stream) { stop(); $('live').textContent = 'Camera off.'; return; }
+      try { stream = await navigator.mediaDevices.getUserMedia({video: {width: {ideal: 1280}, height: {ideal: 720}}}); }
+      catch { $('live').textContent = 'The camera is not available. Check that your browser is allowed to use it.'; return; }
+      const me = ++run, video = document.createElement('video'); video.playsInline = video.muted = true; video.srcObject = stream; await video.play();
+      $('cam').textContent = 'Stop camera'; let last = null, mean, missed = 0;
+      while (me === run) {
+        const k = Math.min(1, 960 / video.videoWidth); stage.width = video.videoWidth * k; stage.height = video.videoHeight * k;
+        view.drawImage(video, 0, 0, stage.width, stage.height); const f = card();
+        if (f) {
+          missed = 0; const {u, v, o, side} = f, big = [u[0] * side, u[1] * side, v[0] * side, v[1] * side], det = big[0] * big[3] - big[1] * big[2];
+          const t = [big[3] / det, -big[1] / det, -big[2] / det, big[0] / det].map(x => x * 256), mid = start.mid ||= Object.assign(document.createElement('canvas'), {width: 256, height: 256}), g = mid.getContext('2d');
+          g.setTransform(t[0], t[1], t[2], t[3], -(t[0] * o[0] + t[2] * o[1]), -(t[1] * o[0] + t[3] * o[1])); g.drawImage(stage, 0, 0); g.setTransform(1, 0, 0, 1, 0, 0);
+          tiny.imageSmoothingQuality = 'high'; tiny.drawImage(mid, 0, 0, N, N);
+          const probs = await read(removeHair(tiny.getImageData(0, 0, N, N).data)); if (me !== run) break;
+          mean = last === f.sample ? mean.map((x, i) => .8 * x + .2 * probs[i]) : probs; last = f.sample;
+          const top = mean.map((x, i) => [x, i]).sort((x, y) => y[0] - x[0]).slice(0, 3), right = top[0][1] === last.label;
+          $('seen').replaceChildren(...top.map(([x, i]) => bar(data.classes[i], x, Math.round(x * 100) + '%', i === last.label)));
+          $('live').textContent = (right ? 'Correct. ' : 'Wrong. ') + 'The answer is ' + data.classes[last.label] + '. It can be wrong. Not for medical purposes.';
+          view.beginPath(); f.box.forEach(p => view.lineTo(p[0], p[1])); view.closePath(); view.lineWidth = 5; view.strokeStyle = '#1b3df0'; view.stroke();
+        } else if (++missed > 12) { last = null; $('seen').replaceChildren(); $('live').textContent = 'Looking for a test card. Show the picture and its code.'; }
+        await new Promise(r => setTimeout(r, 40));
+      }
+    };
+    $('cam').onclick = start; $('cam').disabled = !navigator.mediaDevices;
+    document.addEventListener('visibilitychange', () => { if (document.hidden && stream) { stop(); $('live').textContent = 'Camera turned off because you left the page.'; } });
   } catch (e) { console.error(e); $('verdict').textContent = 'The model could not be loaded. Check your connection and reload the page.'; }
 })();
 </script>

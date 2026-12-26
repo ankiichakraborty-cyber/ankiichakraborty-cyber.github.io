@@ -1,0 +1,35 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Skin test cards</title>
+<style>
+*{box-sizing:border-box}body{margin:0;background:#fff;color:#3a0a1e;font:16px/1.4 system-ui,sans-serif;text-align:center}
+#card{width:min(88vw,60vh);margin:14px auto 0;background:#fff}
+#card img{display:block;width:100%;aspect-ratio:1}
+#code{width:60%;margin:8% auto 0}#code svg{display:block;width:100%;height:auto}
+nav{display:flex;gap:12px;justify-content:center;margin:18px}
+button{min-height:48px;padding:0 22px;border:2px solid #3a0a1e;border-radius:8px;background:#fff;color:inherit;font:600 17px system-ui,sans-serif}
+p{margin:10px 16px}
+</style>
+</head>
+<body>
+<div id="card"><img id="pic" alt="Skin lesion test image"><div id="code"></div></div>
+<nav><button id="back" type="button">Back</button><button id="next" type="button">Next card</button></nav>
+<p>Turn up the brightness and hold this card in front of the camera on your computer.</p>
+<p style="font-size:14px">For education only, not for medical purposes. Images: DermaMNIST, based on HAM10000, CC BY-NC 4.0.</p>
+<script src="https://cdn.jsdelivr.net/npm/qrcode-generator@1.4.4/qrcode.js"></script>
+<script>
+fetch('samples.json').then(r => r.json()).then(({samples}) => {
+  const $ = id => document.getElementById(id); let n = Math.floor(Math.random() * samples.length);
+  const show = step => {
+    n = (n + step + samples.length) % samples.length; $('pic').src = samples[n].original;
+    const code = qrcode(1, 'M'); code.addData('SKINTEST' + String(n + 1).padStart(2, '0'), 'Alphanumeric'); code.make();
+    $('code').innerHTML = code.createSvgTag({cellSize: 4, margin: 0, scalable: true});
+  };
+  $('next').onclick = () => show(1); $('back').onclick = () => show(-1); show(0);
+});
+</script>
+</body>
+</html>

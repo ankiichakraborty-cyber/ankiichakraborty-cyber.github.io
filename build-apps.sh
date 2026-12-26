@@ -40,6 +40,7 @@ rm -f "$out"/apps/*/readme.md
 mkdir -p "$out/apps/skin"
 unzip -q -o skin-results.zip -d "$out/apps/skin"
 cp skin-demo.html "$out/apps/skin/index.html"
+cp skin-cards.html "$out/apps/skin/cards.html"
 
 # A way back to the portfolio on every app, hidden when the app is shown inside the portfolio.
 back='<a href="/#projects" style="position:fixed;left:12px;bottom:12px;z-index:9999;padding:10px 14px;border-radius:8px;background:#3a0a1e;color:#ffe3eb;font:600 15px system-ui,sans-serif;text-decoration:none">Back to portfolio</a><script>if(self!==top)document.currentScript.previousElementSibling.remove()</script><script data-goatcounter="https://ankitachakraborty.goatcounter.com/count" async src="https://gc.zgo.at/count.js"></script>'
