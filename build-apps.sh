@@ -17,10 +17,21 @@ react() { # source folder, app name, extra packages
   cd - >/dev/null
 }
 
-for repo in react-todo-app online-library ShoppyGlobe weather-app student-registration-system; do get "$repo"; done
+for repo in react-todo-app online-library ShoppyGlobe talentmatch-ai weather-app student-registration-system; do get "$repo"; done
 react "$work/react-todo-app" todo
 react "$work/online-library/online-library" library
 react "$work/ShoppyGlobe/shoppy-globe" shoppyglobe "react-redux@9 @reduxjs/toolkit@2 react-router-dom@7 prop-types@15"
+
+# Talent Match AI, changed to run without a server or sign-in.
+node talentmatch-static.mjs "$work/talentmatch-ai"
+cd "$work/talentmatch-ai"
+rm -f pnpm-lock.yaml pnpm-workspace.yaml .npmrc postcss.config.mjs vite.config.ts
+npm install --no-audit --no-fund react@19.2.6 react-dom@19.2.6 lucide-react@1 pdfjs-dist@6 mammoth@1 clsx@2 tailwind-merge@3 \
+  class-variance-authority@0.7 radix-ui@1 @base-ui/react@1 tailwindcss@4.2.1 @tailwindcss/postcss@4.2.1 tw-animate-css@1 vite@8 @vitejs/plugin-react@6
+npx vite build --config vite.static.mjs --base=/apps/talentmatch/ --outDir "$out/apps/talentmatch" --emptyOutDir
+rm -f "$out/apps/talentmatch/talentmatch-logo.png"
+cd - >/dev/null
+
 cp -r "$work/weather-app/weather-app" "$out/apps/weather"
 cp -r "$work/student-registration-system/student-registration-system" "$out/apps/students"
 rm -f "$out"/apps/*/readme.md
