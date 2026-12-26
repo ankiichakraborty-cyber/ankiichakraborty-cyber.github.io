@@ -25,7 +25,7 @@ button:focus-visible{outline:3px solid #1b3df0;outline-offset:2px}
 .bar em{height:15px;background:#3a0a1e1f;border-radius:8px;overflow:hidden}.bar i{display:block;height:100%;background:#1b3df0;border-radius:8px}
 .bar b{font-weight:400;text-align:right}.bar.right span{font-weight:600}
 #stage{width:100%;background:#ffe3eb;border-radius:10px;display:block}
-.go{min-height:48px;padding:0 22px;border:0;border-radius:8px;background:#3a0a1e;color:#fff;font:600 17px Figtree,sans-serif;cursor:pointer}.go:disabled{opacity:.5}
+.go{min-height:48px;padding:0 22px;border:0;border-radius:8px;background:#3a0a1e;color:#fff;font:600 17px Figtree,sans-serif;cursor:pointer}.go:disabled{opacity:.5}.go.line{display:inline-flex;align-items:center;background:#fff;color:#3a0a1e;border:2px solid #3a0a1e}.go:focus-within{outline:3px solid #1b3df0;outline-offset:2px}#file{position:absolute;width:1px;height:1px;opacity:0}
 #cards{width:130px;margin:12px 0}#cards svg{display:block;width:100%;height:auto}
 #unlock{display:flex;flex-wrap:wrap;gap:10px;align-items:end;margin:14px 0}#unlock[hidden],#near[hidden]{display:none}
 #unlock label{flex:1 1 180px}#unlock input{display:block;width:100%;height:48px;padding:0 12px;margin-top:4px;border:2px solid #3a0a1e;border-radius:8px;font:16px Figtree,sans-serif}
@@ -62,12 +62,12 @@ section{margin-top:40px}section img{width:100%;height:auto}
 <p><b>1.</b> Scan this code with your phone to open a test card.</p>
 <div id="cards"></div>
 <p><b>2.</b> Start the camera and hold the card up, with the picture and its code in view.</p>
-<p><button class="go" id="cam" type="button" disabled>Start camera</button></p>
+<p><button class="go" id="cam" type="button" disabled>Start camera</button> <label class="go line">Upload a test image<input type="file" id="file" accept="image/*" disabled></label></p>
 <div id="seen"></div>
 <p id="live" role="status"></p>
 <figure id="near" hidden><img alt="Most similar test image"><figcaption></figcaption></figure>
 <form id="unlock" hidden><label>Presenter password<input id="pass" type="password" autocomplete="off" required></label><button class="go">Unlock</button></form>
-<p class="small">The camera reads test cards only. It gives no result for skin, because the model is not good enough for that. Only the presenter can unlock the full camera, to demonstrate it. The video never leaves your device. No phone to hand? <a href="cards.html" target="_blank">Open the cards here</a> and print one.</p>
+<p class="small">The camera and the upload read test cards only. It gives no result for skin, because the model is not good enough for that. Only the presenter can unlock the full camera, to demonstrate it. The video never leaves your device. No phone to hand? <a href="cards.html" target="_blank">Open the cards here</a> to print one, or save one and upload it.</p>
 </div>
 </div>
 </section>
@@ -139,7 +139,7 @@ section{margin-top:40px}section img{width:100%;height:auto}
     $('cards').innerHTML = link.createSvgTag({cellSize: 4, margin: 8, scalable: true});
     const N = 64, stage = $('stage'), view = stage.getContext('2d', {willReadFrequently: true});
     const small = document.createElement('canvas'); small.width = small.height = N;
-    const tiny = small.getContext('2d', {willReadFrequently: true}); let stream, run = 0;
+    const tiny = small.getContext('2d', {willReadFrequently: true}); let stream, run = 0, last, mean;
     // The same clean-up as preprocess.py: find thin dark strands, then fill them from their neighbours.
     const removeHair = px => {
       const grey = new Float32Array(N * N), at = (a, x, y) => a[Math.min(N - 1, Math.max(0, y)) * N + Math.min(N - 1, Math.max(0, x))];
@@ -179,8 +179,8 @@ section{margin-top:40px}section img{width:100%;height:auto}
     };
     // Presenter mode: with the password, the camera also reads whatever fills the box in the middle.
     let open = false, examples;
-    const middle = () => {
-      const w = stage.width, h = stage.height, q = Math.min(w, h) / 2, x = (w - q) / 2, y = (h - q) / 2;
+    const middle = (part = .5) => {
+      const w = stage.width, h = stage.height, q = Math.min(w, h) * part, x = (w - q) / 2, y = (h - q) / 2;
       return {sample: null, side: 1, u: [q, 0], v: [0, q], o: [x, y], box: [[x, y], [x + q, y], [x + q, y + q], [x, y + q]]};
     };
     const bytes = t => Uint8Array.from(atob(t), c => c.charCodeAt(0));
@@ -196,24 +196,16 @@ section{margin-top:40px}section img{width:100%;height:auto}
         const image = new Image(); image.src = s.clean; await image.decode(); tiny.drawImage(image, 0, 0, N, N);
         examples.push({s, feats: (await read(tiny.getImageData(0, 0, N, N).data)).feats});
       }
-      open = true; $('unlock').hidden = true; $('live').textContent = 'Unlocked until you close or reload this page. For demonstration only, never to check skin.';
-      if (!stream) start();
+      open = true; $('unlock').hidden = true; $('live').textContent = 'Unlocked until you close or reload this page. Start the camera or upload a test image. For demonstration only, never to check skin.';
+      
     };
-    const start = async () => {
-      if (stream) { stop(); $('live').textContent = 'Camera off.'; return; }
-      try { stream = await navigator.mediaDevices.getUserMedia({video: {width: {ideal: 1280}, height: {ideal: 720}}}); }
-      catch { $('live').textContent = 'The camera is not available. Check that your browser is allowed to use it.'; return; }
-      const me = ++run, video = document.createElement('video'); video.playsInline = video.muted = true; video.srcObject = stream; await video.play();
-      $('cam').textContent = 'Stop camera'; let last, mean, missed = 0;
-      while (me === run) {
-        const k = Math.min(1, 960 / video.videoWidth); stage.width = video.videoWidth * k; stage.height = video.videoHeight * k;
-        view.drawImage(video, 0, 0, stage.width, stage.height); const f = card() || (open ? middle() : null);
-        if (f) {
-          missed = 0; const {u, v, o, side} = f, big = [u[0] * side, u[1] * side, v[0] * side, v[1] * side], det = big[0] * big[3] - big[1] * big[2];
+    // Read one picture, from the camera or an upload, and show the result.
+    const look = async (f, me) => {
+          const {u, v, o, side} = f, big = [u[0] * side, u[1] * side, v[0] * side, v[1] * side], det = big[0] * big[3] - big[1] * big[2];
           const t = [big[3] / det, -big[1] / det, -big[2] / det, big[0] / det].map(x => x * 256), mid = start.mid ||= Object.assign(document.createElement('canvas'), {width: 256, height: 256}), g = mid.getContext('2d');
           g.setTransform(t[0], t[1], t[2], t[3], -(t[0] * o[0] + t[2] * o[1]), -(t[1] * o[0] + t[3] * o[1])); g.drawImage(stage, 0, 0); g.setTransform(1, 0, 0, 1, 0, 0);
           tiny.imageSmoothingQuality = 'high'; tiny.drawImage(mid, 0, 0, N, N);
-          const {probs, feats} = await read(removeHair(tiny.getImageData(0, 0, N, N).data)); if (me !== run) break;
+          const {probs, feats} = await read(removeHair(tiny.getImageData(0, 0, N, N).data)); if (me !== run) return false;
           mean = mean && last === f.sample ? mean.map((x, i) => .8 * x + .2 * probs[i]) : probs; last = f.sample;
           const top = mean.map((x, i) => [x, i]).sort((x, y) => y[0] - x[0]).slice(0, 3), right = last && top[0][1] === last.label;
           $('seen').replaceChildren(...top.map(([x, i]) => bar(data.classes[i], x, Math.round(x * 100) + '%', last && i === last.label)));
@@ -224,7 +216,30 @@ section{margin-top:40px}section img{width:100%;height:auto}
             $('live').textContent = 'The model guesses ' + data.classes[top[0][1]] + '. It can be wrong. Not for medical purposes. Please contact your doctor.';
           } else $('live').textContent = (right ? 'Correct. ' : 'Wrong. ') + 'The answer is ' + data.classes[last.label] + '. It can be wrong. Not for medical purposes.';
           view.beginPath(); f.box.forEach(p => view.lineTo(p[0], p[1])); view.closePath(); view.lineWidth = 5; view.strokeStyle = '#1b3df0'; view.stroke();
-        } else if (++missed > 12) { last = mean = undefined; $('near').hidden = true; $('seen').replaceChildren(); $('live').textContent = 'Looking for a test card. Show the picture and its code.'; }
+          return true;
+    };
+    $('file').onchange = async e => {
+      const file = e.target.files[0]; e.target.value = ''; if (!file) return;
+      stop(); const me = run; last = mean = undefined; $('near').hidden = true; $('seen').replaceChildren();
+      let picture; try { picture = await createImageBitmap(file); } catch { $('live').textContent = 'That file could not be opened. Try a JPG or PNG picture.'; return; }
+      const k = Math.min(960 / Math.max(picture.width, picture.height), Math.max(1, 480 / Math.min(picture.width, picture.height)));
+      stage.width = Math.round(picture.width * k); stage.height = Math.round(picture.height * k); view.imageSmoothingQuality = 'high'; view.drawImage(picture, 0, 0, stage.width, stage.height);
+      const f = card() || (open ? middle(1) : null);
+      if (f) await look(f, me);
+      else { view.clearRect(0, 0, stage.width, stage.height); $('live').textContent = 'No test card found in that picture, so there is no result. Open the cards page, save a card and upload it.'; }
+    };
+    $('file').disabled = false;
+    const start = async () => {
+      if (stream) { stop(); $('live').textContent = 'Camera off.'; return; }
+      try { stream = await navigator.mediaDevices.getUserMedia({video: {width: {ideal: 1280}, height: {ideal: 720}}}); }
+      catch { $('live').textContent = 'The camera is not available. Check that your browser is allowed to use it.'; return; }
+      const me = ++run, video = document.createElement('video'); video.playsInline = video.muted = true; video.srcObject = stream; await video.play();
+      $('cam').textContent = 'Stop camera'; let missed = 0; last = mean = undefined;
+      while (me === run) {
+        const k = Math.min(1, 960 / video.videoWidth); stage.width = video.videoWidth * k; stage.height = video.videoHeight * k;
+        view.drawImage(video, 0, 0, stage.width, stage.height); const f = card() || (open ? middle() : null);
+        if (f) { missed = 0; if (!await look(f, me)) break; }
+        else if (++missed > 12) { last = mean = undefined; $('near').hidden = true; $('seen').replaceChildren(); $('live').textContent = 'Looking for a test card. Show the picture and its code.'; }
         await new Promise(r => setTimeout(r, 40));
       }
     };
