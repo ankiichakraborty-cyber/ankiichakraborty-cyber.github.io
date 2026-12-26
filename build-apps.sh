@@ -36,6 +36,11 @@ cp -r "$work/weather-app/weather-app" "$out/apps/weather"
 cp -r "$work/student-registration-system/student-registration-system" "$out/apps/students"
 rm -f "$out"/apps/*/readme.md
 
+# Skin Disease Classifier demo. The zip comes from export_web.py in that repository.
+mkdir -p "$out/apps/skin"
+unzip -q -o skin-results.zip -d "$out/apps/skin"
+cp skin-demo.html "$out/apps/skin/index.html"
+
 # A way back to the portfolio on every app, hidden when the app is shown inside the portfolio.
 back='<a href="/#projects" style="position:fixed;left:12px;bottom:12px;z-index:9999;padding:10px 14px;border-radius:8px;background:#3a0a1e;color:#ffe3eb;font:600 15px system-ui,sans-serif;text-decoration:none">Back to portfolio</a><script>if(self!==top)document.currentScript.previousElementSibling.remove()</script><script data-goatcounter="https://ankitachakraborty.goatcounter.com/count" async src="https://gc.zgo.at/count.js"></script>'
 for page in "$out"/apps/*/index.html; do sed -i "s|</body>|$back</body>|" "$page"; grep -q "Back to portfolio" "$page"; done

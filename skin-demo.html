@@ -1,0 +1,115 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Skin Disease Classifier</title>
+<meta name="description" content="A learning project: a neural network sorts skin lesion test images into seven classes. For education only.">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Familjen+Grotesk:wght@700&family=Figtree:wght@400;600&display=swap">
+<style>
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:#fff;color:#3a0a1e;font:16px/1.5 Figtree,system-ui,sans-serif}
+main{max-width:1080px;margin:auto;padding:20px 20px 80px}
+h1,h2{font-family:"Familjen Grotesk",system-ui,sans-serif;line-height:1.1;margin:0}
+h1{font-size:30px}h2{font-size:23px;margin-bottom:12px}p{margin:8px 0}
+.note{background:#ffe08a;padding:12px 16px;border-radius:8px;margin:14px 0 20px}
+.two{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:32px;align-items:start}
+#gallery{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:8px}
+#gallery button{padding:0;border:3px solid transparent;border-radius:8px;background:none;cursor:pointer;line-height:0}
+#gallery img{width:100%;aspect-ratio:1;border-radius:5px}
+#gallery button[aria-pressed=true]{border-color:#1b3df0}
+button:focus-visible{outline:3px solid #1b3df0;outline-offset:2px}
+.pics{display:flex;gap:14px;margin-bottom:14px}.pics figure{margin:0;flex:1;max-width:170px}
+.pics img{width:100%;aspect-ratio:1;border-radius:8px;display:block;background:#ffe3eb}figcaption{font-size:14px;margin-top:4px}
+.bar{display:grid;grid-template-columns:150px minmax(0,1fr) 50px;gap:10px;align-items:center;padding:4px 0}
+.bar em{height:15px;background:#3a0a1e1f;border-radius:8px;overflow:hidden}.bar i{display:block;height:100%;background:#1b3df0;border-radius:8px}
+.bar b{font-weight:400;text-align:right}.bar.right span{font-weight:600}
+#verdict{min-height:50px;font-weight:600}
+.stats{display:flex;flex-wrap:wrap;gap:12px 40px;margin:0 0 18px}.stats strong{display:block;font:700 32px/1.1 "Familjen Grotesk",sans-serif}
+section{margin-top:40px}section img{width:100%;height:auto}
+.small{font-size:14px}a{color:inherit}
+@media(max-width:700px){.two{grid-template-columns:minmax(0,1fr)}.bar{grid-template-columns:128px minmax(0,1fr) 44px}}
+</style>
+</head>
+<body>
+<main>
+<h1>Skin Disease Classifier</h1>
+<p class="note"><b>For education only.</b> This project has no medical or clinical evidence behind it and must not be used for diagnosis. See a doctor about any skin change that worries you.</p>
+<div class="two">
+<div>
+<h2>Pick a test image</h2>
+<p>These 28 images were chosen at random, four from each class. None was used for training.</p>
+<div id="gallery"></div>
+</div>
+<div>
+<h2>What the model says</h2>
+<div class="pics"><figure><img id="before" alt="Selected test image"><figcaption>Original</figcaption></figure><figure><img id="after" alt="The same image after hair removal"><figcaption>After hair removal</figcaption></figure></div>
+<div id="guesses"></div>
+<p id="verdict" role="status">Loading the model, about 5 MB the first time.</p>
+</div>
+</div>
+<section>
+<h2>How good is it?</h2>
+<div class="stats" id="stats"></div>
+<div class="two">
+<div><p><b>Share of each class it finds (recall)</b></p><div id="recall"></div><p id="miss"></p></div>
+<div><img src="confusion_matrix.png" alt="Confusion matrix of the 2,005 test images" loading="lazy"></div>
+</div>
+</section>
+<section>
+<h2>About this project</h2>
+<p>A convolutional neural network with four blocks, trained in TensorFlow on 7,007 images after OpenCV hair removal and data augmentation. It runs in your browser with ONNX Runtime.</p>
+<p>Test scores can look better than they should, because this dataset has some photos of the same lesion in both its training and test images.</p>
+<p class="small">Images: DermaMNIST (Yang et al., 2023), based on HAM10000 (Tschandl et al., 2018), licensed <a href="https://creativecommons.org/licenses/by-nc/4.0/" target="_top">CC BY-NC 4.0</a>; the hair-removed versions are modified. <a href="https://github.com/ankiichakraborty-cyber/skin-disease-classifier" target="_top">View code</a></p>
+</section>
+</main>
+<script src="https://cdn.jsdelivr.net/npm/onnxruntime-web@1.20.1/dist/ort.wasm.min.js"></script>
+<script>
+(async () => {
+  const $ = id => document.getElementById(id), pct = v => (v * 100).toFixed(1) + '%', cap = s => s[0].toUpperCase() + s.slice(1);
+  const bar = (name, value, text, right) => {
+    const row = document.createElement('div'); row.className = 'bar' + (right ? ' right' : ''); row.innerHTML = '<span></span><em><i></i></em><b></b>';
+    row.children[0].textContent = cap(name); row.querySelector('i').style.width = value * 100 + '%'; row.children[2].textContent = text; return row;
+  };
+  const get = f => fetch(f).then(r => { if (!r.ok) throw Error(f); return r; });
+  try {
+    const [data, m] = await Promise.all([get('samples.json').then(r => r.json()), get('metrics.json').then(r => r.json())]);
+    [['Accuracy on ' + m.test_images.toLocaleString('en') + ' test images', m.accuracy], ['Balanced accuracy, every class equal', m.balanced_accuracy], ['Always guessing the most common class', m.always_guess_most_common]].forEach(([t, v]) => {
+      const d = document.createElement('div'), s = document.createElement('strong'); s.textContent = pct(v); d.append(s, t); $('stats').append(d);
+    });
+    Object.entries(m.recall).sort((a, b) => b[1] - a[1]).forEach(([n, v]) => $('recall').append(bar(n, v, Math.round(v * 100) + '%')));
+    $('miss').textContent = 'It misses about ' + Math.round((1 - m.recall.melanoma) * 10) + ' in 10 melanomas, which is far from good enough for medical use.';
+
+    // Mix the classes so the order gives nothing away.
+    const order = data.samples.map((s, i) => i).sort((a, b) => a % 4 - b % 4 || (a * 5) % 28 - (b * 5) % 28);
+    let model, turn = 0;
+    const choose = async (i, button) => {
+      const me = ++turn, s = data.samples[i];
+      document.querySelectorAll('#gallery button').forEach(b => b.setAttribute('aria-pressed', b === button));
+      $('before').src = s.original; $('after').src = s.clean;
+      if (!model) return;
+      const image = new Image(); image.src = s.clean; await image.decode();
+      const c = document.createElement('canvas'); c.width = c.height = 64;
+      const x = c.getContext('2d'); x.drawImage(image, 0, 0);
+      const px = x.getImageData(0, 0, 64, 64).data, input = new Float32Array(3 * 4096);
+      for (let p = 0; p < 4096; p++) for (let k = 0; k < 3; k++) input[k * 4096 + p] = px[4 * p + k];
+      const out = await model.run({image: new ort.Tensor('float32', input, [1, 3, 64, 64])}), probs = [...out[model.outputNames[0]].data];
+      if (me !== turn) return;
+      const top = probs.map((v, k) => [v, k]).sort((a, b) => b[0] - a[0]).slice(0, 3);
+      $('guesses').replaceChildren(...top.map(([v, k]) => bar(data.classes[k], v, Math.round(v * 100) + '%', k === s.label)));
+      const answer = data.classes[s.label], rank = top.findIndex(t => t[1] === s.label);
+      $('verdict').textContent = rank === 0 ? 'Correct. The answer is ' + answer + '.' : 'Wrong. The answer is ' + answer + (rank > 0 ? ', which was guess ' + (rank + 1) + '.' : ', which is not in its top three.');
+    };
+    order.forEach((i, n) => {
+      const b = document.createElement('button'), img = document.createElement('img');
+      b.type = 'button'; b.setAttribute('aria-pressed', 'false'); img.src = data.samples[i].original; img.alt = 'Test image ' + (n + 1); b.append(img); b.onclick = () => choose(i, b); $('gallery').append(b);
+    });
+    choose(order[0], $('gallery').firstChild);
+    ort.env.wasm.wasmPaths = 'https://cdn.jsdelivr.net/npm/onnxruntime-web@1.20.1/dist/'; ort.env.wasm.numThreads = 1;
+    model = await ort.InferenceSession.create('skin.onnx');
+    document.querySelector('#gallery [aria-pressed=true]').click();
+  } catch (e) { console.error(e); $('verdict').textContent = 'The model could not be loaded. Check your connection and reload the page.'; }
+})();
+</script>
+</body>
+</html>
