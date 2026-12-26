@@ -40,7 +40,7 @@ nav a:hover{text-decoration:underline}nav a:first-child{margin-right:auto}
 @media(max-width:640px){.hero .in{grid-template-columns:minmax(0,1fr)}.hero .in>div{padding-bottom:0}}
 </style>
 <canvas id="bg" aria-hidden="true" style="color:var(--ink);outline-color:var(--mark)"></canvas>
-<nav aria-label="Main"><a href="#top">Ankita Chakraborty</a><a href="#projects">Projects</a><a href="#fullstack">Live demo</a><a href="#experience">Experience</a><a href="#skills">Skills</a><a href="#contact">Contact</a></nav>
+<nav aria-label="Main"><a href="#top">Ankita Chakraborty</a><a href="#projects">Projects</a><a href="#moodmeter">Live demos</a><a href="#experience">Experience</a><a href="#skills">Skills</a><a href="#contact">Contact</a></nav>
 <header class="hero" id="top"><div class="in">
 <div>
 <h1>I build software that can see, read and explain data</h1>
@@ -76,11 +76,51 @@ nav a:hover{text-decoration:underline}nav a:first-child{margin-right:auto}
 <h2>Projects</h2>
 <div class="grid">
 <article><h3>Talent Match AI</h3><p>Reads a resume from PDF, DOCX or TXT, compares it with a job description and gives a weighted match report that explains the score.</p><p class="tech">React, TypeScript</p><a href="https://github.com/ankiichakraborty-cyber/talentmatch-ai">View code</a></article>
-<article><h3>Skin Disease Classifier</h3><p>Sorts skin disease images into classes with a convolutional neural network, after an OpenCV preprocessing and data augmentation pipeline.</p><p class="tech">Python, TensorFlow, OpenCV</p></article>
-<article><h3>Mood Meter</h3><p>Recognises facial expressions from live video, processing it frame by frame and classifying each expression in real time.</p><p class="tech">Python, OpenCV</p></article>
+<article><h3>Skin Disease Classifier</h3><p>Sorts skin disease images into classes with a convolutional neural network, after an OpenCV preprocessing and data augmentation pipeline.</p><p class="tech">Python, TensorFlow, OpenCV</p><a href="https://github.com/ankiichakraborty-cyber/skin-disease-classifier">View code</a></article>
+<article><h3>Mood Meter</h3><p>Recognises facial expressions from live video, processing it frame by frame and classifying each expression in real time.</p><p class="tech">Python, OpenCV</p><a href="#moodmeter">Try it live</a> &nbsp; <a href="https://github.com/ankiichakraborty-cyber/mood-meter">View code</a></article>
 <article><h3>PayFlow</h3><p>A payment data service with a SQL schema, REST API, automated tests and documentation.</p><p class="tech">TypeScript, Node.js, SQL Server</p><a href="https://github.com/ankiichakraborty-cyber/payflow">View code</a></article>
 </div>
 <p class="more">Smaller web projects: <a href="https://github.com/ankiichakraborty-cyber/ShoppyGlobe">ShoppyGlobe</a>, <a href="https://github.com/ankiichakraborty-cyber/online-library">Online library</a>, <a href="https://github.com/ankiichakraborty-cyber/student-registration-system">Student registration system</a>, <a href="https://github.com/ankiichakraborty-cyber/weather-app">Weather app</a> and <a href="https://github.com/ankiichakraborty-cyber/react-todo-app">React to-do app</a>.</p>
+</div></section>
+
+<style>
+.mood{background:var(--panel)}.mood h2{margin-bottom:12px}
+.mm{display:grid;grid-template-columns:minmax(0,3fr) minmax(0,2fr);gap:32px;margin-top:28px;align-items:start}
+#mm-box{position:relative;display:grid;place-items:center;min-height:380px;background:var(--bg);border-radius:12px;overflow:hidden}
+#mm-box.drop{outline:4px dashed var(--mark);outline-offset:-10px}
+#mm-stage{display:block;max-width:100%;max-height:560px;width:auto;height:auto}
+#mm-empty{position:absolute;inset:0;display:grid;place-content:center;justify-items:center;gap:14px;padding:24px;text-align:center;background:var(--bg)}
+#mm-empty[hidden]{display:none}#mm-empty svg{width:150px}
+.mm .btns{margin-bottom:22px}
+.mm .btn{cursor:pointer;font:600 17px Figtree,sans-serif;background:none;color:inherit}.mm .btn.main{background:var(--ink);color:var(--panel)}
+.mm .btn:disabled{opacity:.5;cursor:default}.mm .btn:focus-within,.mm button:focus-visible{outline:3px solid var(--mark);outline-offset:3px}
+#mm-file{position:absolute;opacity:0;width:1px;height:1px}
+#mm-bars div{display:grid;grid-template-columns:92px minmax(0,1fr) 48px;gap:10px;align-items:center;padding:5px 0}
+#mm-bars em{height:16px;background:var(--line);border-radius:8px;overflow:hidden}#mm-bars i{display:block;height:100%;width:0;border-radius:8px;transition:width .2s}
+#mm-bars b{font-weight:400;text-align:right;font-variant-numeric:tabular-nums}#mm-bars .top span,#mm-bars .top b{font-weight:600}
+#mm-strip{display:flex;height:14px;margin-top:14px;border-radius:7px;overflow:hidden}#mm-strip[hidden]{display:none}#mm-strip s{flex:1}
+#mm-say{min-height:52px;margin-top:16px}#mm-load{width:100%;height:10px;accent-color:var(--mark)}
+.mm label.tick{display:flex;align-items:center;gap:10px;min-height:44px;cursor:pointer}.tick input{width:20px;height:20px;accent-color:var(--mark)}
+.fine{font-size:15px;margin-top:22px}.links a{margin-right:20px}
+@media(max-width:760px){.mm{grid-template-columns:minmax(0,1fr)}#mm-box{min-height:300px}}
+</style>
+<section class="band mood" id="moodmeter"><div class="in">
+<h2>Try Mood Meter</h2>
+<p>Pick a photo or turn on your webcam. Two neural networks find each face and read its expression, right here in your browser. Your pictures never leave your device.</p>
+<div class="mm">
+<div id="mm-box"><canvas id="mm-stage" width="640" height="420" role="img" aria-label="Your photo or webcam, with each face marked"></canvas>
+<div id="mm-empty"><svg viewBox="0 0 120 120" aria-hidden="true" fill="none" stroke="var(--ink)" stroke-width="5" stroke-linecap="round"><path d="M8 32V8H32M88 8H112V32M112 88V112H88M32 112H8V88"/><circle cx="60" cy="60" r="34"/><path d="M45 68Q60 84 75 68"/><g fill="var(--mark)" stroke="none"><circle cx="48" cy="51" r="5"/><circle cx="72" cy="51" r="5"/></g></svg><p>Drop a photo with a face here</p></div></div>
+<div>
+<div class="btns"><label class="btn main">Choose a photo<input type="file" id="mm-file" accept="image/*"></label><button class="btn" id="mm-cam" type="button">Use my webcam</button></div>
+<p id="mm-note" hidden style="margin-bottom:14px">The webcam needs a secure (https) connection, so please use a photo for now.</p>
+<div id="mm-bars"></div>
+<div id="mm-strip" hidden role="img" aria-label="Your recent expressions, oldest on the left"></div>
+<label class="tick"><input type="checkbox" id="mm-marks" checked>Show the points used to line up the face</label>
+<p id="mm-say" role="status">The first run downloads about 8 MB.</p>
+<progress id="mm-load" max="1" value="0" hidden aria-label="Loading the models"></progress>
+</div></div>
+<p class="fine">An expression is not the same as a feeling, and the model can be wrong. This demo uses two pretrained models from the <a href="https://github.com/opencv/opencv_zoo">OpenCV Zoo</a>, YuNet and MobileFaceNet, which I did not train.</p>
+<p class="fine links"><a href="https://github.com/ankiichakraborty-cyber/mood-meter">Python version on GitHub</a><a href="https://github.com/ankiichakraborty-cyber/ankiichakraborty-cyber.github.io/blob/main/mood-meter.js">Code for this page</a></p>
 </div></section>
 
 <style>
@@ -266,5 +306,6 @@ addEventListener('pointerdown', e => {
 });
 }
 </script>
+<script src="mood-meter.js" defer></script>
 </body>
 </html>
