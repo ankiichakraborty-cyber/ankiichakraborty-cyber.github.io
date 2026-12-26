@@ -114,7 +114,7 @@ document.querySelectorAll('#pick button').forEach(b => b.onclick = () => {
   const $ = id => document.getElementById(id), d = b.dataset, url = '/apps/' + d.app + '/';
   document.querySelectorAll('#pick button').forEach(x => x.setAttribute('aria-pressed', x === b));
   $('app-about').textContent = d.about; $('app-open').href = url; $('app-code').href = d.repo;
-  $('app-frame').title = b.textContent; $('app-frame').contentWindow.location.replace(url);
+  $('app-frame').title = b.textContent; $('app-frame').contentWindow.location.replace(url + '?v=' + Math.floor(Date.now() / 60000));
 });
 </script>
 
