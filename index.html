@@ -39,7 +39,8 @@ nav a:hover{text-decoration:underline}nav a:first-child{margin-right:auto}
 .hero .in>div{padding:20px 0 36px}
 @media(max-width:640px){.hero .in{grid-template-columns:minmax(0,1fr)}.hero .in>div{padding-bottom:0}}
 </style>
-<nav aria-label="Main"><a href="#top">Ankita Chakraborty</a><a href="#projects">Projects</a><a href="#experience">Experience</a><a href="#skills">Skills</a><a href="#contact">Contact</a></nav>
+<canvas id="bg" aria-hidden="true" style="color:var(--ink);outline-color:var(--mark)"></canvas>
+<nav aria-label="Main"><a href="#top">Ankita Chakraborty</a><a href="#projects">Projects</a><a href="#fullstack">Live demo</a><a href="#experience">Experience</a><a href="#skills">Skills</a><a href="#contact">Contact</a></nav>
 <header class="hero" id="top"><div class="in">
 <div>
 <h1>I build software that can see, read and explain data</h1>
@@ -80,6 +81,45 @@ nav a:hover{text-decoration:underline}nav a:first-child{margin-right:auto}
 <article><h3>PayFlow</h3><p>A payment data service with a SQL schema, REST API, automated tests and documentation.</p><p class="tech">TypeScript, Node.js, SQL Server</p><a href="https://github.com/ankiichakraborty-cyber/payflow">View code</a></article>
 </div>
 <p class="more">Smaller web projects: <a href="https://github.com/ankiichakraborty-cyber/ShoppyGlobe">ShoppyGlobe</a>, <a href="https://github.com/ankiichakraborty-cyber/online-library">Online library</a>, <a href="https://github.com/ankiichakraborty-cyber/student-registration-system">Student registration system</a>, <a href="https://github.com/ankiichakraborty-cyber/weather-app">Weather app</a> and <a href="https://github.com/ankiichakraborty-cyber/react-todo-app">React to-do app</a>.</p>
+</div></section>
+
+<style>
+#bg{position:fixed;inset:0;width:100%;height:100%;z-index:-1;pointer-events:none}
+.grid article{transition:transform .25s}.grid article:hover{transform:translateY(-6px)}
+.hero p,#experience .job,#contact p{--h:color-mix(in srgb,var(--bg) 86%,transparent);background:var(--h);box-shadow:0 0 10px 10px var(--h)}
+.stack{background:var(--deep);color:#ffe3eb}
+.stack h2{margin-bottom:12px}
+.track{position:relative;height:4px;margin:44px 16.6% 26px;background:#ffe3eb40;border-radius:2px}
+.track i{position:absolute;top:-8px;width:20px;height:20px;margin-left:-10px;border-radius:50%;background:#8fb0ff;box-shadow:0 0 0 7px #8fb0ff40;left:0;transition:left .55s ease-in-out}
+.track i.bad{background:#ffb27a;box-shadow:0 0 0 7px #ffb27a40}
+.tiers{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:20px}
+.tier{background:#4a1129;border:2px solid #ffe3eb33;border-radius:10px;padding:20px;transition:border-color .25s}
+.tier.on{border-color:#8fb0ff}
+.tier h3{font-size:21px}.tier>p{font-size:15px;margin:4px 0 14px}
+.tier pre{margin:0;font:14px/1.6 ui-monospace,Consolas,monospace;white-space:pre-wrap;overflow-wrap:anywhere;min-height:200px}
+.tier form{display:flex;gap:8px}
+.tier input{flex:1;height:44px;padding:0 12px;font:16px Figtree,sans-serif;border:0;border-radius:6px;background:#fff;color:#3a0a1e}
+.tier button{height:44px;padding:0 14px;font:600 15px Figtree,sans-serif;border:0;border-radius:6px;background:#8fb0ff;color:#22040f;cursor:pointer}
+.tier button:disabled{opacity:.5;cursor:default}
+.tier ul{list-style:none;margin:10px 0 0;padding:0}
+.tier li{display:flex;align-items:center;gap:8px;padding:6px 0;border-bottom:1px solid #ffe3eb26}
+.tier li span{flex:1;overflow-wrap:anywhere}.tier li .done{text-decoration:line-through;opacity:.7}
+.tier li button{background:none;color:#ffe3eb;border:1px solid #ffe3eb66}
+.tier :focus-visible{outline:3px solid #fff;outline-offset:2px}
+.say{margin-top:20px;min-height:52px}
+@media(max-width:760px){.tiers{grid-template-columns:minmax(0,1fr)}.tier pre{min-height:0}}
+</style>
+<section class="band stack" id="fullstack"><div class="in">
+<h2>Full stack, one request at a time</h2>
+<p>Add, finish or delete a task and follow the request from the browser to the API, into the database and back. Try adding an empty task too.</p>
+<div class="track" aria-hidden="true"><i id="dot"></i></div>
+<div class="tiers">
+<div class="tier"><h3>Browser</h3><p>React.js</p><form id="tform"><input id="ttitle" aria-label="New task" maxlength="40" placeholder="New task"><button>Add</button></form><ul id="tlist"></ul></div>
+<div class="tier"><h3>API</h3><p>Node.js and Express.js</p><pre id="tapi"></pre></div>
+<div class="tier"><h3>Database</h3><p>MongoDB</p><pre id="tdb"></pre></div>
+</div>
+<p class="say" id="tsay" role="status">Ready for a request.</p>
+<p style="font-size:14px">This is a simulation that runs in your browser. Nothing you type is sent or saved.</p>
 </div></section>
 
 <style>
@@ -129,5 +169,102 @@ footer .mail{display:inline-block;font:700 clamp(20px,4.6vw,46px)/1.2 "Familjen 
 <a class="mail" href="mailto:ankiichakraborty@gmail.com">ankiichakraborty@gmail.com</a>
 <div class="btns"><a class="btn main" href="https://linkedin.com/in/ankitachakrabortyai">LinkedIn</a><a class="btn" href="https://github.com/ankiichakraborty-cyber">GitHub</a></div>
 </div></footer>
+<script>
+{
+const $ = id => document.getElementById(id), still = matchMedia('(prefers-reduced-motion:reduce)');
+// Full-stack demo
+let tasks = [{_id: 1, title: 'Design the schema', done: true}, {_id: 2, title: 'Build the REST API', done: false}], next = 3, busy = false;
+const tiers = document.querySelectorAll('.tier'), wait = ms => new Promise(r => setTimeout(r, ms));
+const show = () => {
+  $('tlist').replaceChildren(...tasks.map(t => {
+    const li = document.createElement('li'), name = document.createElement('span');
+    name.textContent = t.title; name.className = t.done ? 'done' : '';
+    const btn = (text, fn) => { const b = document.createElement('button'); b.type = 'button'; b.textContent = text; b.ariaLabel = text + ' ' + t.title; b.onclick = fn; return b; };
+    li.append(name, btn(t.done ? 'Undo' : 'Done', () => send('PATCH', t._id, {done: !t.done})), btn('Delete', () => send('DELETE', t._id)));
+    return li;
+  }));
+};
+const dbText = q => { $('tdb').textContent = (q ? q + '\n\n' : '') + (tasks.length ? tasks.map(t => JSON.stringify(t)).join('\n') : '(no documents)'); };
+const at = async (i, text) => {
+  $('dot').style.left = i * 50 + '%'; $('tsay').textContent = text;
+  tiers.forEach((t, k) => t.classList.toggle('on', k === i)); await wait(still.matches ? 250 : 900);
+};
+const send = async (method, id, body) => {
+  if (busy) return;
+  busy = true; $('dot').className = '';
+  const path = '/api/tasks' + (id ? '/' + id : ''), lock = v => document.querySelectorAll('.tier button').forEach(b => b.disabled = v);
+  lock(true);
+  await at(0, 'The browser sends ' + method + ' ' + path + '.');
+  let log = method + ' ' + path + (body ? '\n' + JSON.stringify(body) : '');
+  $('tapi').textContent = log;
+  await at(1, 'The API checks the request before touching any data.');
+  if (method === 'POST' && !body.title) {
+    $('dot').className = 'bad'; $('tapi').textContent = log + '\n\n400 Bad Request\n{"error":"title is required"}';
+    await at(0, 'Validation failed, so the request never reached the database.');
+  } else {
+    $('tapi').textContent = log += '\n\nvalidated';
+    let q, status = '200 OK';
+    if (method === 'POST') { tasks.push({_id: next, title: body.title, done: false}); q = 'tasks.insertOne(…)'; next++; status = '201 Created'; }
+    if (method === 'PATCH') { tasks.find(t => t._id === id).done = body.done; q = 'tasks.updateOne({_id:' + id + '}, …)'; }
+    if (method === 'DELETE') { tasks = tasks.filter(t => t._id !== id); q = 'tasks.deleteOne({_id:' + id + '})'; status = '204 No Content'; }
+    dbText(q); await at(2, 'The database runs the query.');
+    $('tapi').textContent = log + '\n\n' + status; await at(1, 'The API replies with ' + status + '.');
+    show(); lock(true); await at(0, 'The browser updates the list.');
+  }
+  lock(false); busy = false;
+};
+$('tform').onsubmit = e => { e.preventDefault(); if (busy) return; const v = $('ttitle').value.trim(); $('ttitle').value = ''; send('POST', 0, {title: v}); };
+show(); dbText(); $('tapi').textContent = 'Waiting on /api/tasks';
+
+// Moving background: packets travelling along circuit lines
+const cv = $('bg'), c = cv.getContext('2d'), G = 46;
+let W, H, lines, packets, ink, mark, mouse = {x: -999, y: -999}, last = 0;
+const pos = (l, d) => { for (const s of l.seg) { if (d <= s.len) return [s.x + s.dx * d, s.y + s.dy * d]; d -= s.len; } return null; };
+const packet = (l, d) => ({l, d, v: 60 + Math.random() * 90});
+const setup = () => {
+  const r = Math.min(devicePixelRatio || 1, 2);
+  W = innerWidth; H = innerHeight; cv.width = W * r; cv.height = H * r; c.setTransform(r, 0, 0, r, 0, 0);
+  lines = [];
+  for (let y = G / 2; y < H + G; y += G) {
+    const p = [[-10, y]]; let x = -10, yy = y;
+    while (x < W + 10) {
+      x += G * (2 + Math.floor(Math.random() * 4)); p.push([x, yy]);
+      const s = Math.random() < .5 ? -1 : 1; x += G / 2; yy += s * G / 2; p.push([x, yy]);
+    }
+    const seg = p.slice(1).map((b, i) => { const a = p[i], len = Math.hypot(b[0] - a[0], b[1] - a[1]); return {x: a[0], y: a[1], dx: (b[0] - a[0]) / len, dy: (b[1] - a[1]) / len, len}; });
+    lines.push({p, seg});
+  }
+  packets = Array.from({length: Math.round(W * H / 26000) + 8}, () => packet(lines[Math.floor(Math.random() * lines.length)], Math.random() * W));
+  colours();
+};
+const colours = () => { const s = getComputedStyle(cv); ink = s.color; mark = s.outlineColor; };
+const draw = now => {
+  const dt = Math.min((now - last) / 1000, .05); last = now;
+  c.clearRect(0, 0, W, H); c.strokeStyle = c.fillStyle = ink; c.lineWidth = 1.5;
+  for (const l of lines) {
+    c.globalAlpha = .1; c.beginPath(); l.p.forEach(q => c.lineTo(q[0], q[1])); c.stroke();
+    for (const q of l.p) { const near = Math.max(0, 1 - Math.hypot(q[0] - mouse.x, q[1] - mouse.y) / 190); c.globalAlpha = .14 + near * .7; c.beginPath(); c.arc(q[0], q[1], 2.5 + near * 4, 0, 7); c.fill(); }
+  }
+  c.fillStyle = mark;
+  packets = packets.filter(k => {
+    k.d += k.v * dt; if (!pos(k.l, k.d)) { if (k.once) return false; k.d = 0; }
+    for (let i = 0; i < 9; i++) { const q = k.d - i * 5 > 0 && pos(k.l, k.d - i * 5); if (q) { c.globalAlpha = .75 * (1 - i / 9); c.beginPath(); c.arc(q[0], q[1], 3.6 - i * .3, 0, 7); c.fill(); } }
+    return true;
+  });
+  if (!still.matches && !document.hidden) requestAnimationFrame(draw);
+};
+const start = () => { last = performance.now(); requestAnimationFrame(draw); };
+setup(); start();
+let w0 = innerWidth, h0 = innerHeight;
+addEventListener('resize', () => { if (innerWidth === w0 && Math.abs(innerHeight - h0) < 120) return; w0 = innerWidth; h0 = innerHeight; setup(); if (still.matches) start(); });
+document.addEventListener('visibilitychange', () => { if (!document.hidden && !still.matches) start(); });
+matchMedia('(prefers-color-scheme:dark)').addEventListener('change', () => { colours(); if (still.matches) start(); });
+addEventListener('pointermove', e => { mouse = {x: e.clientX, y: e.clientY}; });
+addEventListener('pointerdown', e => {
+  if (still.matches || packets.length > 200) return;
+  [...lines].sort((a, b) => Math.abs(a.p[0][1] - e.clientY) - Math.abs(b.p[0][1] - e.clientY)).slice(0, 6).forEach(l => packets.push({...packet(l, Math.max(0, e.clientX)), v: 260, once: true}));
+});
+}
+</script>
 </body>
 </html>
